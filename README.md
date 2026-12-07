@@ -67,11 +67,13 @@ The doctor checks Python, OpenCode, Ollama, and the local Ollama API at `127.0.0
 
 ### Qwen template rejects a request with no plain user turn
 
-**Problem:** The request failed with `Jinja Exception: No user query found in messages.` Qwen 3.5 4B's published chat template raises this error when the message history has no ordinary user query. A tool-only continuation or history pruning can produce that shape. The message body and exact serving backend from the historical failure were not captured, so its trigger remains unconfirmed.
+**Problem:** The request failed with `Jinja Exception: No user query found in messages.` Qwen 3.5 4B's template rejects a history with no ordinary user query. A tool-result-only user wrapper is one demonstrated failing shape, but an earlier user message can make a normal tool continuation valid.
 
-**Evidence:** A controlled synthetic request with a user message containing only a `<tool_response>…</tool_response>` wrapper returned HTTP 500; adding ordinary user text returned HTTP 200. Qwen's template and Ollama's Qwen renderer apply the same qualifying-user check, and upstream reports describe tool-only follow-ups and truncated histories that lose the original user turn.
+**Evidence:** The sanitized historical Orca/OpenCode2 transcript contained one ordinary user message, one tool event, then the Jinja error. The saved transcript does not contain the failed HTTP request body, so this order does not prove what Ollama received. A controlled synthetic wrapper-only request returned HTTP 500; adding ordinary user text returned HTTP 200.
 
-**Resolution status:** The template failure mode is understood and its synthetic reproduction is documented. No local OpenCode/Ollama fix was verified for the historical request. Keep the latest plain user turn in tool continuations, avoid oversized tool results that force pruning, and capture role-only request metadata on recurrence before claiming a specific cause. See the [full incident record](TROUBLESHOOTING.md#qwen-template-rejects-a-request-with-no-plain-user-turn) and the updated diagnostic diagram below.
+A fresh native Orca control used OpenCode 2.4.5, Ollama 0.40.14, and Orca 1.4.292 in an isolated project with a read-only synthetic CSV agent. A loopback-only metadata proxy captured a tool-continuation request with roles `[system, user, assistant, tool]`, one ordinary user turn, one tool call/result, and HTTP 200. A separate ordinary follow-up retained both user turns, and its next tool-result request also returned HTTP 200. The final chat produced the expected synthetic counts and group, with no error and no file changes. The rough message-text estimate was about 9,000 token-equivalents using characters divided by four, not a tokenizer measurement; no compaction or truncation fields were present.
+
+**Resolution status:** The Qwen guard is confirmed, and a normal native Orca tool cycle plus follow-up succeeded. The historical request shape, whether it was pruned or serialized differently, and a client-side fix remain unconfirmed. No global or live configuration was changed and no fix is claimed. See the [full incident record](TROUBLESHOOTING.md#qwen-template-rejects-a-request-with-no-plain-user-turn) and the updated diagnostic diagram below.
 
 ### Long sessions and compaction
 

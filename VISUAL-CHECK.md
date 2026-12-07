@@ -25,3 +25,10 @@
 - Updated the editable troubleshooting page to name the Qwen Jinja guard and show the reproduced wrapper-only request separately from plausible tool-only continuation or pruning causes.
 - Re-exported the troubleshooting PNG, SVG, and two-page PDF with Draw.io Desktop 32.7.4 through its bundle executable, then inspected the PNG preview. Labels fit and arrows do not cross the updated finding.
 - The PDF contains two pages. Interactive editing and exports on Windows/Linux were not checked.
+
+
+## December 7 native continuation check
+
+- The editable troubleshooting page distinguishes the historical failure transcript from a successful fresh native tool cycle. It records the observed role/tool sequence and keeps the historical outbound-body cause and any fix unconfirmed.
+- Re-exported the two-page PDF and page 2 SVG/PNG with the installed Draw.io Desktop CLI. The XML parsed, and cell IDs were unique within each page.
+- Inspected the updated page 2 PNG. The historical and successful native paths remain separate and labels fit. Interactive editing and Windows/Linux exports were not run.

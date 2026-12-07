@@ -1,0 +1,106 @@
+# Local Orca + OpenCode + Qwen troubleshooting history
+
+This note records the confirmed setup and tests behind the local Qwen troubleshooting work. It is a public project history, not a copy of the private chat or configuration. It omits host paths, account details, session identifiers, prompts, transcripts, credentials, and raw request bodies.
+
+## Test setup
+
+- Tests ran on a MacBook with Orca 1.4.292, OpenCode 2.4.5, and Ollama.
+- The local test model was Qwen 3.5 4B Q6, downloaded from Hugging Face as a GGUF and imported into Ollama. Model weights are not bundled with this toolkit. The [official Qwen3.5-4B model card](https://huggingface.co/Qwen/Qwen3.5-4B) describes the base model, not the separate local Q6 test file.
+- The effective model configuration used a 24,576-token context limit and a 512-token output limit. `reasoning_effort` was set to `none` for the Qwen model. The configured endpoint was local Ollama.
+- A separate scratch Ollama configuration used a 57,344-token context setting. It was a local test configuration, not a replacement for the normal setup and not part of this toolkit.
+- No model download was needed during the troubleshooting runs. The model is a test dependency only; this repository does not redistribute weights.
+
+## Chronology
+
+### Download and local Ollama bring-up
+
+The initial setup downloaded a Q6 GGUF from Hugging Face and imported it into Ollama through both the CLI and local API. The setup record does not preserve a download timestamp precise enough to report.
+
+The recorded setup sequence was:
+
+- Download the Q6 GGUF from Hugging Face.
+- Import the local file into Ollama with the CLI and local API, then confirm Ollama can load it.
+- Begin with an 8,192-token context setting, then create the 24,576-token test configuration.
+- Run the isolated CLI launcher before checking the same local Qwen 3.5 4B Q6 model through native OpenCode and Orca.
+
+An isolated OpenCode CLI launcher in a fresh test directory kept early terminal runs separate from the user's configuration. Two reported completions took 5.639 seconds and 5.401 seconds. One cancelled generation returned HTTP 499. These are individual run observations, not a throughput benchmark. A later native OpenCode request measured at 18,552 tokens was accepted by Ollama.
+
+### Native OpenCode failures and initial controls
+
+On December 6–7, 2026, OpenCode logged three Ollama errors with the Qwen model: December 6 at 18:36 and 18:44 UTC, and December 7 at 06:09 UTC. Each saved session contained a nonempty plain user message before the failed request. The request that Ollama rejected was not captured, so the saved conversation does not establish the exact outbound message shape that triggered the error.
+
+The last successful requests before those failures used 24,110, 21,530, and 22,972 tokens when input and cache-read counts were combined. That was close to the configured 24,576-token context window. This made context pressure a plausible lead, but did not prove that truncation caused the errors.
+
+Standalone and native no-tools probes confirmed that the local Qwen model could answer ordinary short requests. A small global model-body setting, `reasoning_effort: none`, was read back in both paths. This established basic generation, not tool correctness or long-session reliability.
+
+### Jinja request-shape probe
+
+A temporary loopback forwarding proxy sent requests only to local Ollama. It logged metadata such as model, message roles, byte lengths, tool count, wrapper presence, selected options, and HTTP status. It did not record message text or credentials. The proxy was stopped after the tests and did not become a permanent routing layer.
+
+The controlled native probes found:
+
+- An ordinary user request followed by assistant/tool history and a new user turn returned HTTP 200.
+- A synthetic user message whose trimmed content consisted only of a `<tool_response>…</tool_response>` wrapper returned HTTP 500 with `no user query found in messages`.
+- Adding ordinary text to that synthetic wrapped message returned HTTP 200.
+
+The current [Ollama Qwen renderer](https://github.com/ollama/ollama/blob/main/model/renderers/qwen35.go) contains a validation rule that accepts a user turn unless it is exactly wrapped as a tool response. The related [Ollama issue #18303](https://github.com/ollama/ollama/issues/18303) describes the tool-only-history failure pattern. These sources support the synthetic reproduction; they do not prove that the historical OpenCode failures had the same request shape. The local evidence still lacks the exact failed request body.
+
+### Tool adapters and invalid tool JSON
+
+Several Qwen profiles were tried in scratch configurations:
+
+- `qwen_no_tools` used the local Qwen model with a deny-all permission rule. It was used for prompt-only and continuation checks.
+- `qwen_cli_bridge` used a two-step limit and a local `provider_cli_bridge` MCP adapter. Native OpenCode sessions recorded successful bridge tool calls through multiple configured backends. A separate bridge experiment was also exercised from an Orca terminal.
+- A Claude-specific bridge prototype was also kept in scratch configuration. These bridge experiments remained separate from the final prompt-writer route; the replay described below made no bridge calls.
+- The bridge adapter pinned its CLI routes to Codex GPT-6 Luna medium, Claude Haiku 5.5, and Antigravity Gemini 4 Hydrogen medium. These are the CLI-selected route identities; a returned model name was not treated as verified runtime identity. A later tool-call run reached the bridge but did not produce a complete post-tool assistant rendering in the native view, so that route remained only partially verified.
+- The global OpenCode configuration also exposed `kaggle`, `huggingface`, and `memory` MCP entries. Those services were not used by the final no-tools prompt-writer replay. Credential values and provider configuration are intentionally omitted.
+
+One December 6 OpenCode log entry mentioned invalid tool JSON, but it had no usable model or agent metadata. The retained records do not tie that entry to the Qwen model, and they do not establish that malformed tool JSON caused the Jinja failures. Bridge calls completed in the recorded tests, but no general reliability claim is made for model-generated tool arguments.
+
+### Context and compaction experiments
+
+The global OpenCode configuration had automatic compaction disabled and pruning enabled. The affected project configuration later enabled `compaction.auto: true`; it did not set an explicit keep budget or buffer. OpenCode’s [configuration documentation](https://opencode.ai/docs/config/) describes these as separate controls.
+
+In a scratch comparison, a long ordinary prompt produced requests of 22,787 tokens with automatic compaction off and 22,754 tokens with it on. After another long user turn, the auto-compaction case sent a smaller request of 12,916 tokens. Metadata showed both a plain summarized user message and the latest plain user message; Ollama returned HTTP 200. This verified that one synthetic compaction request preserved a normal user turn. The bridge-focused test did not return a final user-facing answer after its tool calls, so that run did not verify answer delivery after compaction.
+
+Scratch configurations also tried alternate keep and buffer values, including a 6,144-token retained tail and a 2,048-token candidate. These candidates did not establish a consistent improvement and were not applied to the project configuration. A 57,344-token local model variant was tested separately; the normal Qwen model remained at 24,576 tokens. No sustained throughput or latency benchmark was run.
+
+A deny-all synthetic session completed one literal `Continue` after a successful compaction and retained its test marker. This shows that the tested scratch path could continue in that case. It does not establish that every existing conversation can recover from `nothing to compact`, or that old sessions inherit new project defaults. Existing sessions preserve their stored agent selection.
+
+### Native Orca repeated-read loop and project default
+
+The user reported that a native chat kept repeating a file-reading announcement and remained active. Local session metadata showed the affected recurrence was still using the `build` agent with the Qwen model; it contained 25 assistant messages, 24 compaction records, and repeated read/tool activity. The saved read activity did not prove the exact file contents or establish a model-template cause. The active run was interrupted through OpenCode’s supported session interrupt; its history was preserved.
+
+The OpenCode log contained eight `nothing to compact` entries on December 7. Only one could be matched to the Qwen model; seven lacked model metadata. Three older matches on November 11 were associated with a different local model. These counts do not establish that every reported UI repetition came from the same session or model.
+
+The Qwen Prompt Writer profile already existed in global configuration with the local Qwen model and a deny-all permission rule. The global default agent remained unset. The affected project had previously fallen back to `build` for new sessions. A one-line project-local change set `default_agent` to `qwen_prompt_writer`; the global default was left unchanged. A backup was made before the edit.
+
+A fresh native Orca session launched from the project without an agent or model override persisted `qwen_prompt_writer` and the local Qwen model. It completed with one assistant response, no tool calls, and an idle/done state. The replay produced a prompt draft but did not execute the underlying task. Its scope still needed human review, so this run is evidence for routing and loop containment, not approval of the draft or a general prompt-quality evaluation. The old chat was not resumed or modified.
+
+## Confirmed current state
+
+- The project-local OpenCode default is `qwen_prompt_writer`; the global default is unset.
+- The project keeps automatic compaction enabled. No explicit keep or buffer override was adopted.
+- The prompt-writer profile is configured for the local Qwen test model and denies tool use.
+- The standard local model configuration remains at 24,576 context and 512 output tokens.
+- Temporary request-capture and scratch routing experiments were not made permanent. The proxy used for the metadata trace was stopped.
+- The Qwen model and its larger-context scratch variant are not bundled with this toolkit.
+
+## Open questions and limits
+
+- The exact outbound body for the historical Jinja failures was not captured. The synthetic wrapper-only reproduction is a demonstrated failure mode, not a confirmed explanation of those failures.
+- `nothing to compact` appeared in local logs during the same period, but some records lacked model or agent metadata. The reported long-running UI behavior and that log phrase cannot be attributed to one specific model path across every occurrence.
+- Compaction succeeded on controlled synthetic input, but the bridge-oriented A/B did not verify a final answer after its tool round. A single successful literal `Continue` does not validate all existing or oversized sessions.
+- The single invalid-tool-JSON log entry could not be tied to Qwen. No fix for malformed model tool arguments was established.
+- No comprehensive throughput, memory, or latency benchmark was run.
+- Public issue reports and upstream code are useful context; they are not evidence that the same bug caused this local incident.
+
+## References
+
+- [Official Qwen3.5-4B model card](https://huggingface.co/Qwen/Qwen3.5-4B). It documents the base model, not the separate Q6 GGUF imported for local testing.
+- [Ollama project](https://github.com/ollama/ollama)
+- [Ollama Qwen renderer](https://github.com/ollama/ollama/blob/main/model/renderers/qwen35.go)
+- [Ollama issue #18303: tool-only history and missing user query](https://github.com/ollama/ollama/issues/18303)
+- [Ollama issue #18107: context truncation and missing user query](https://github.com/ollama/ollama/issues/18107)
+- [OpenCode project](https://github.com/anomalyco/opencode) and [configuration documentation](https://opencode.ai/docs/config/)
+- [Orca official documentation](https://orca.dev/docs)

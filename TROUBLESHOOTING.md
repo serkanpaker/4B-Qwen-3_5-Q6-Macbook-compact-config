@@ -1,4 +1,4 @@
-# Local Orca + OpenCode + Qwen troubleshooting history
+# Qwen 3.5 4B Q6: Local Troubleshooting History
 
 This note records the confirmed setup and tests behind the local Qwen troubleshooting work. It is a public project history, not a copy of the private chat or configuration. It omits host paths, account details, session identifiers, prompts, transcripts, credentials, and raw request bodies.
 

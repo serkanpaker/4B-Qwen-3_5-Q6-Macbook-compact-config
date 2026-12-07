@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-07T16:58:00.000Z" agent="Codex" version="32.7.4" type="device">
+  <diagram id="local-workflow" name="Local workflow">
+    <mxGraphModel dx="1320" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1320" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="wf_title" value="Local workflow: Ollama + OpenCode, Orca optional" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="35" y="24" width="1250" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wf_subtitle" value="Select a model already installed in Ollama. Run the CLI flow alone, or open the same project in Orca if installed." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="35" y="70" width="1250" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="w_model" value="&lt;div&gt;&lt;b&gt;Choose your Ollama model&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Supply an installed model tag&lt;/div&gt;&lt;div&gt;No weights bundled&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="210" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="w_ollama" value="&lt;div&gt;&lt;b&gt;Ollama local server&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Loopback API&lt;/div&gt;&lt;div&gt;127.0.0.1:11434&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="300" y="160" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="w_doctor" value="&lt;div&gt;&lt;b&gt;Run doctor&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Checks OpenCode, Ollama, and local API&lt;/div&gt;&lt;div&gt;Reports Orca if its CLI is on PATH&lt;/div&gt;&lt;div&gt;Missing Orca is nonfatal&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="150" width="260" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="w_choice" value="&lt;div&gt;&lt;b&gt;Select a local workflow&lt;/b&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="605" y="350" width="230" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="w_chat" value="&lt;div&gt;&lt;b&gt;Direct local chat&lt;/b&gt;&lt;/div&gt;&lt;div&gt;One text-only request&lt;/div&gt;&lt;div&gt;Tools and streaming off&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="200" y="560" width="235" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="w_chatresult" value="&lt;div&gt;&lt;b&gt;Read the reply&lt;/b&gt;&lt;/div&gt;&lt;div&gt;No prompt history saved&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="200" y="745" width="235" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="w_setup" value="&lt;div&gt;&lt;b&gt;Create a new workspace&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Choose model and path&lt;/div&gt;&lt;div&gt;Prompt-only and compaction are opt-in&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="560" width="260" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="w_cli" value="&lt;div&gt;&lt;b&gt;OpenCode CLI&lt;/b&gt;&lt;/div&gt;&lt;div&gt;opencode &amp;lt;workspace&amp;gt;&lt;/div&gt;&lt;div&gt;Works without Orca&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="755" width="260" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="w_orca" value="&lt;div&gt;&lt;b&gt;Optional Orca desktop&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Open the same workspace folder&lt;/div&gt;&lt;div&gt;Install separately; CLI on PATH for doctor status&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="950" y="745" width="320" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="we1" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="w_model" target="w_ollama">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="we2" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="w_ollama" target="w_doctor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="we3" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_doctor" target="w_choice">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="we4" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_choice" target="w_chat">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="485" />
+              <mxPoint x="317" y="485" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we5" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_chat" target="w_chatresult">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="we6" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_choice" target="w_setup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="we7" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_setup" target="w_cli">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="we8" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;dashed=1;dashPattern=6 4;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_setup" target="w_orca">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="627" />
+              <mxPoint x="1110" y="627" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="problems-and-fixes" name="Problems and fixes">
+    <mxGraphModel dx="1320" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1320" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tf_title" value="Problems, probes, and project-scoped fixes" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="35" y="24" width="1250" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="tf_subtitle" value="Reproduced synthetic behavior is separated from unconfirmed historical causes." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="35" y="70" width="1250" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="t_native" value="&lt;div&gt;&lt;b&gt;Native request errors&lt;/b&gt;&lt;/div&gt;&lt;div&gt;OpenCode to local Ollama&lt;/div&gt;&lt;div&gt;Rejected body was not captured&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="150" width="230" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="t_context" value="&lt;div&gt;&lt;b&gt;Context pressure considered&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Recent combined input/cache counts approached 24,576 tokens&lt;/div&gt;&lt;div&gt;Plausible lead, not proof&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="315" y="150" width="255" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="t_probe" value="&lt;div&gt;&lt;b&gt;Synthetic shape probe&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Tool-response-only user turn&lt;/div&gt;&lt;div&gt;HTTP 500: no user query found&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="140" width="280" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="t_control" value="&lt;div&gt;&lt;b&gt;Control probes&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Ordinary user turn: HTTP 200&lt;/div&gt;&lt;div&gt;Wrapper plus ordinary text: HTTP 200&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="970" y="150" width="300" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="t_interpret" value="&lt;div&gt;&lt;b&gt;Finding&lt;/b&gt;&lt;/div&gt;&lt;div&gt;One failure mode reproduced&lt;/div&gt;&lt;div&gt;Historical cause remains unconfirmed&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="340" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="t_loop" value="&lt;div&gt;&lt;b&gt;Repeated-read session&lt;/b&gt;&lt;/div&gt;&lt;div&gt;General build agent continued read/tool activity&lt;/div&gt;&lt;div&gt;Exact template cause not established&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="510" width="230" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_fix" value="&lt;div&gt;&lt;b&gt;Project-level prompt writer&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Set as project default&lt;/div&gt;&lt;div&gt;Deny all tool actions&lt;/div&gt;&lt;div&gt;Leave global default unchanged&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="315" y="500" width="255" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_fresh" value="&lt;div&gt;&lt;b&gt;Fresh native Orca check&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Prompt draft returned&lt;/div&gt;&lt;div&gt;No task execution or tool calls&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="510" width="280" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bound" value="&lt;div&gt;&lt;b&gt;Evidence boundary&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Routing and loop containment shown&lt;/div&gt;&lt;div&gt;Prompt quality still needs human review&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="970" y="510" width="300" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_compact" value="&lt;div&gt;&lt;b&gt;Project compaction&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Auto compaction enabled locally&lt;/div&gt;&lt;div&gt;One synthetic continuation retained a user turn&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="750" width="230" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="t_result" value="&lt;div&gt;&lt;b&gt;Controlled result&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Request returned HTTP 200&lt;/div&gt;&lt;div&gt;One literal continuation succeeded&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="315" y="750" width="255" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="t_limit" value="&lt;div&gt;&lt;b&gt;Limits&lt;/b&gt;&lt;/div&gt;&lt;div&gt;No broad long-session reliability or latency benchmark&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="750" width="280" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="t_old_sessions" value="&lt;div&gt;&lt;b&gt;Existing chats&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Keep their saved agent choice; project defaults apply to new sessions&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F3F5F7;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="970" y="750" width="300" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="te1" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="t_native" target="t_context">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te2" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="t_context" target="t_probe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te3" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="t_probe" target="t_control">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te4" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="t_probe" target="t_interpret">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te5" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="t_loop" target="t_fix">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te6" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="t_fix" target="t_fresh">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te7" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="t_fresh" target="t_bound">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te8" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="t_compact" target="t_result">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te9" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="t_result" target="t_limit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te10" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#334155;" edge="1" parent="1" source="t_limit" target="t_old_sessions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

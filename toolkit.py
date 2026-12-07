@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small, model-neutral local helpers for Orca, OpenCode, and Ollama."""
+"""Model-neutral local helpers for OpenCode and Ollama, with optional Orca checks."""
 
 from __future__ import annotations
 
@@ -265,7 +265,7 @@ def doctor(model: Optional[str] = None) -> int:
     for name in ("ollama", "opencode"):
         available, detail = _command_version(name)
         print(f"{name}: {'available' if available else 'missing'} ({detail})")
-    print(f"orca: {_orca_status()}")
+    print(f"Orca (optional): {_orca_status()}")
 
     if sys.platform == "win32":
         appdata = os.environ.get("APPDATA")
@@ -341,7 +341,7 @@ def _workspace_command(args: argparse.Namespace) -> int:
 
 
 def _interactive() -> int:
-    print("Orca/OpenCode local toolkit")
+    print("OpenCode + Ollama local toolkit (Orca integration optional)")
     print("1) Doctor")
     print("2) Direct local Ollama chat")
     print("3) Create a fresh OpenCode workspace")
@@ -387,11 +387,13 @@ def _interactive() -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Model-neutral local diagnostics and setup for Orca/OpenCode/Ollama."
+        description="Model-neutral OpenCode and Ollama CLI diagnostics and workspace setup; Orca integration is optional."
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    doctor_parser = subparsers.add_parser("doctor", help="Check local tools and Ollama.")
+    doctor_parser = subparsers.add_parser(
+        "doctor", help="Check OpenCode, Ollama, and optional Orca status."
+    )
     doctor_parser.add_argument("--model", help="Optional locally installed Ollama tag to check.")
 
     chat_parser = subparsers.add_parser("chat", help="Send one text-only prompt to local Ollama.")

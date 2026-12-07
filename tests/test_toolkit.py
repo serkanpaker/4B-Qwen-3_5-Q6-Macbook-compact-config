@@ -162,7 +162,18 @@ class ToolkitTests(unittest.TestCase):
         ):
             self.assertEqual(toolkit.doctor(), 0)
         self.assertIn("1 local model(s); names hidden", output.getvalue())
+        self.assertIn("Orca (optional): not found on PATH (optional)", output.getvalue())
         self.assertNotIn("private-local-name", output.getvalue())
+
+    def test_doctor_succeeds_when_orca_is_absent(self) -> None:
+        output = io.StringIO()
+        with patch.object(toolkit, "_command_version", return_value=(True, "available")), patch.object(
+            toolkit.shutil, "which", side_effect=lambda name: None if name == "orca" else "/usr/bin/" + name
+        ), patch.object(toolkit, "get_local_models", return_value=[]), patch("sys.stdout", output):
+            self.assertEqual(toolkit.doctor(), 0)
+        self.assertIn("Orca (optional): not found on PATH (optional)", output.getvalue())
+        self.assertIn("ollama: available", output.getvalue())
+        self.assertIn("opencode: available", output.getvalue())
 
 
 if __name__ == "__main__":

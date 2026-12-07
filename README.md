@@ -4,6 +4,29 @@ This repository documents a MacBook setup using Qwen 3.5 4B Q6 with Ollama, Open
 
 Start with the [problem history and fixes](TROUBLESHOOTING.md), then use the [editable workflow diagrams](WORKFLOWS.drawio) for setup and diagnosis. Preview them as a [two-page PDF](WORKFLOWS.pdf), [local setup image](WORKFLOWS-PAGE-1.png), or [troubleshooting image](WORKFLOWS-PAGE-2.png). The [visual check report](VISUAL-CHECK.md) lists the structural and render checks.
 
+## Contents
+
+- [Workflow diagrams](#workflow-diagrams)
+- [Problems and solutions](#problems-and-solutions)
+- [Requirements and launchers](#requirements)
+- [Check the local setup](#check-the-local-setup)
+- [Chat with Ollama directly](#chat-with-ollama-directly)
+- [Create an OpenCode workspace](#create-and-open-an-opencode-workspace)
+- [Test and privacy details](#scope-and-privacy)
+- [Full troubleshooting record](TROUBLESHOOTING.md)
+
+## Workflow diagrams
+
+The previews below are embedded from this repository so they appear directly on the GitHub page. Click either image to open the editable two-page Draw.io source.
+
+### Local workflow
+
+[![Local Ollama and OpenCode workflow, with Orca as an optional desktop path](WORKFLOWS-PAGE-1.png)](WORKFLOWS.drawio)
+
+### Troubleshooting map
+
+[![Problems, controlled probes, project-scoped fixes, and evidence limits](WORKFLOWS-PAGE-2.png)](WORKFLOWS.drawio)
+
 The toolkit has no Python package dependencies. It does not change your global OpenCode configuration, install a model, download model weights, or start an agent automatically. It never prints the contents of your OpenCode config.
 
 ## Requirements
@@ -34,11 +57,47 @@ The doctor checks Python, OpenCode, Ollama, and the local Ollama API at `127.0.0
 
 ## Problems and solutions
 
-- **Missing user query:** Earlier native requests failed, but their exact rejected request body was not captured. A controlled synthetic message containing only a tool-response wrapper reproduced Ollama's `no user query found in messages` error. Ordinary user text passed, so the reproduction identifies a failure mode, not a proven cause of the earlier incidents.
-- **Repeated task execution:** A fresh native Orca chat using a project-default prompt writer with every tool action denied returned a prompt draft without executing the underlying task. This also avoided falling back to the general build agent in that project.
-- **Compaction:** Controlled project tests confirmed one compacted request retained a plain user turn and returned successfully. They do not establish that compaction fixes every long-session issue or provide a speed benchmark.
+### Local model setup
 
-The [full troubleshooting record](TROUBLESHOOTING.md) includes the setup, chronology, tests, references, and unresolved limits.
+**Problem:** The model needed to run through local Ollama before testing it in the OpenCode CLI and optional Orca interface.
+
+**Action:** Imported Qwen 3.5 4B Q6 into Ollama, selected the local Ollama endpoint, and used a 24,576-token context with a 512-token output limit. The toolkit keeps model selection explicit and distributes no weights.
+
+**Outcome:** Short no-tools prompts worked through both standalone and native paths. This verified basic local generation, not tool reliability or long-session behavior.
+
+### Native requests rejected with “no user query found”
+
+**Problem:** Native OpenCode requests to Ollama failed. The rejected request body was not captured, so the original trigger could not be confirmed.
+
+**Probe:** A synthetic user turn containing only a tool-response wrapper returned HTTP 500 with `no user query found in messages`. An ordinary user turn and a wrapper with ordinary text returned HTTP 200.
+
+**Resolution status:** The synthetic failure mode was reproduced, but it does not establish the cause of the earlier native errors. The general tool-request issue remains unconfirmed.
+
+### Long sessions and compaction
+
+**Problem:** Recent successful requests used 24,110, 21,530, and 22,972 combined input/cache-read tokens against the 24,576-token context. Logs also included `nothing to compact`, but available records did not connect every entry to the same model or agent.
+
+**Action:** Enabled automatic compaction in the affected project only. One controlled test preserved a plain user turn and returned HTTP 200; a synthetic continuation also succeeded.
+
+**Resolution status:** The project-level configuration worked in those controlled cases. It is not a general long-session fix or a latency benchmark, and existing chats retain their saved agent choice.
+
+### Repeated file-reading and task execution in Orca
+
+**Problem:** A native Orca chat kept announcing file reads and remained active while using the general build agent with tool activity.
+
+**Fix:** Set the project default to the prompt-writer agent and denied all tool actions. A fresh native Orca chat returned a prompt draft with no tool calls and did not execute the underlying task. The global default and older chat were left unchanged.
+
+**Resolution status:** Routing and loop containment were verified for a fresh project chat. The draft still needed human review, and existing chats keep their stored agent selection.
+
+### Tool-call JSON and final-answer rendering
+
+**Problem:** One invalid-tool-JSON log lacked usable model or agent metadata. A separate bridge experiment reached tool calls but did not render a complete post-tool answer in the native view.
+
+**Action:** Kept bridge experiments out of the portable toolkit and used the no-tools prompt-writer route for prompt drafting.
+
+**Resolution status:** No general fix for malformed tool arguments or post-tool rendering was established. The history records these as open limits.
+
+Read [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for the chronology, exact test conditions, references, and detailed limits.
 
 ## Chat with Ollama directly
 

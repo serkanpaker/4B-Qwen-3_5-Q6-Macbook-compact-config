@@ -35,6 +35,8 @@ Standalone and native no-tools probes confirmed that the local Qwen model could 
 
 ### Jinja request-shape probe
 
+The user later encountered this template error again in Orca: `While executing CallExpression at line 79, column 24 ... raise_exception('No user query found in messages.') ... Error: Jinja Exception: No user query found in messages.` The published Qwen3.5-4B chat template contains this guard. The traceback identifies template validation, but it does not include the failed request body or exact serving backend, so it does not establish whether the trigger was a tool-loop continuation, history pruning, or another message-shape issue.
+
 A temporary loopback forwarding proxy sent requests only to local Ollama. It logged metadata such as model, message roles, byte lengths, tool count, wrapper presence, selected options, and HTTP status. It did not record message text or credentials. The proxy was stopped after the tests and did not become a permanent routing layer.
 
 The controlled native probes found:
@@ -43,7 +45,15 @@ The controlled native probes found:
 - A synthetic user message whose trimmed content consisted only of a `<tool_response>…</tool_response>` wrapper returned HTTP 500 with `no user query found in messages`.
 - Adding ordinary text to that synthetic wrapped message returned HTTP 200.
 
-The current [Ollama Qwen renderer](https://github.com/ollama/ollama/blob/main/model/renderers/qwen35.go) contains a validation rule that accepts a user turn unless it is exactly wrapped as a tool response. The related [Ollama issue #18303](https://github.com/ollama/ollama/issues/18303) describes the tool-only-history failure pattern. These sources support the synthetic reproduction; they do not prove that the historical OpenCode failures had the same request shape. The local evidence still lacks the exact failed request body.
+The current [Ollama Qwen renderer](https://github.com/ollama/ollama/blob/main/model/renderers/qwen35.go) contains an analogous validation rule that accepts a user turn unless it is exactly wrapped as a tool response. The official [Qwen3.5-4B chat template](https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/chat_template.jinja) used for this model family contains the matching `raise_exception` guard. The related [Ollama issue #18303](https://github.com/ollama/ollama/issues/18303) describes the tool-only-history failure pattern. Other upstream reports describe a tool-call continuation with no plain user message and context pruning that drops the user turn while retaining tool results ([Ollama issue #17778](https://github.com/ollama/ollama/issues/17778), [Ollama issue #18107](https://github.com/ollama/ollama/issues/18107), [Qwen Code issue #9438](https://github.com/QwenLM/qwen-code/issues/9438)). These sources establish plausible request shapes and the renderer behavior, not the cause of this local incident. The exact failed request body remains unavailable, so neither context exhaustion nor OpenCode message construction is confirmed.
+
+### Qwen template rejects a request with no plain user turn
+
+The reported Orca error points to Qwen template validation before normal generation. The official [Qwen3.5-4B chat template](https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/chat_template.jinja) searches the submitted history for a `user` message whose trimmed content is not only a `<tool_response>…</tool_response>` wrapper. If no such message exists, it raises `No user query found in messages.` Ollama's current [Qwen renderer](https://github.com/ollama/ollama/blob/main/model/renderers/qwen35.go) implements an analogous validation check. The traceback wording alone does not identify which serving backend executed the template.
+
+Two distinct histories can trigger this guard: a tool continuation that contains only system/assistant/tool messages, or pruning that removes the original user turn while leaving tool results. Ollama reports document both shapes. The prior local synthetic probe separately showed that a wrapper-only user message also fails and that adding ordinary user text succeeds. However, the historical OpenCode request body was never captured. The local records therefore do not show which shape triggered the reported Orca error, and the error alone does not prove that the 24,576-token context was exceeded.
+
+No local fix has been established for the historical request. The safe diagnostic is to capture only message roles, whether user text remains, tool count, approximate token count, and HTTP status on recurrence, without recording prompt text or credentials. A client-side workaround would need to preserve the latest real user query through tool-call continuations and compaction. Do not insert fabricated user text or increase context blindly: neither is verified as the fix for this report.
 
 ### Tool adapters and invalid tool JSON
 
@@ -88,7 +98,7 @@ A fresh native Orca session launched from the project without an agent or model 
 
 ## Open questions and limits
 
-- The exact outbound body for the historical Jinja failures was not captured. The synthetic wrapper-only reproduction is a demonstrated failure mode, not a confirmed explanation of those failures.
+- The exact outbound body for the historical Jinja failures was not captured. Tool-only follow-up, pruning of the only user turn, and wrapper-only user content are documented failure shapes, but none is confirmed as the cause of the user's native OpenCode/Orca error.
 - `nothing to compact` appeared in local logs during the same period, but some records lacked model or agent metadata. The reported long-running UI behavior and that log phrase cannot be attributed to one specific model path across every occurrence.
 - Compaction succeeded on controlled synthetic input, but the bridge-oriented A/B did not verify a final answer after its tool round. A single successful literal `Continue` does not validate all existing or oversized sessions.
 - The single invalid-tool-JSON log entry could not be tied to Qwen. No fix for malformed model tool arguments was established.
@@ -100,7 +110,10 @@ A fresh native Orca session launched from the project without an agent or model 
 - [Official Qwen3.5-4B model card](https://huggingface.co/Qwen/Qwen3.5-4B). It documents the base model, not the separate Q6 GGUF imported for local testing.
 - [Ollama project](https://github.com/ollama/ollama)
 - [Ollama Qwen renderer](https://github.com/ollama/ollama/blob/main/model/renderers/qwen35.go)
+- [Official Qwen3.5-4B chat template](https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/chat_template.jinja)
 - [Ollama issue #18303: tool-only history and missing user query](https://github.com/ollama/ollama/issues/18303)
 - [Ollama issue #18107: context truncation and missing user query](https://github.com/ollama/ollama/issues/18107)
+- [Ollama issue #17778: Qwen renderer and tool-loop reports](https://github.com/ollama/ollama/issues/17778)
+- [Qwen Code issue #9438: user message dropped after tool call](https://github.com/QwenLM/qwen-code/issues/9438)
 - [OpenCode project](https://github.com/anomalyco/opencode) and [configuration documentation](https://opencode.ai/docs/config/)
 - [Orca official documentation](https://orca.dev/docs)

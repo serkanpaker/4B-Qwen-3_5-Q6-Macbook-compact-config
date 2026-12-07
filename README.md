@@ -65,13 +65,13 @@ The doctor checks Python, OpenCode, Ollama, and the local Ollama API at `127.0.0
 
 **Outcome:** Short no-tools prompts worked through both standalone and native paths. This verified basic local generation, not tool reliability or long-session behavior.
 
-### Native requests rejected with “no user query found”
+### Qwen template rejects a request with no plain user turn
 
-**Problem:** Native OpenCode requests to Ollama failed. The rejected request body was not captured, so the original trigger could not be confirmed.
+**Problem:** The request failed with `Jinja Exception: No user query found in messages.` Qwen 3.5 4B's published chat template raises this error when the message history has no ordinary user query. A tool-only continuation or history pruning can produce that shape. The message body and exact serving backend from the historical failure were not captured, so its trigger remains unconfirmed.
 
-**Probe:** A synthetic user turn containing only a tool-response wrapper returned HTTP 500 with `no user query found in messages`. An ordinary user turn and a wrapper with ordinary text returned HTTP 200.
+**Evidence:** A controlled synthetic request with a user message containing only a `<tool_response>…</tool_response>` wrapper returned HTTP 500; adding ordinary user text returned HTTP 200. Qwen's template and Ollama's Qwen renderer apply the same qualifying-user check, and upstream reports describe tool-only follow-ups and truncated histories that lose the original user turn.
 
-**Resolution status:** The synthetic failure mode was reproduced, but it does not establish the cause of the earlier native errors. The general tool-request issue remains unconfirmed.
+**Resolution status:** The template failure mode is understood and its synthetic reproduction is documented. No local OpenCode/Ollama fix was verified for the historical request. Keep the latest plain user turn in tool continuations, avoid oversized tool results that force pruning, and capture role-only request metadata on recurrence before claiming a specific cause. See the [full incident record](TROUBLESHOOTING.md#qwen-template-rejects-a-request-with-no-plain-user-turn) and the updated diagnostic diagram below.
 
 ### Long sessions and compaction
 

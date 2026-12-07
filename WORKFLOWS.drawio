@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net" modified="2026-12-07T16:58:00.000Z" agent="Codex" version="32.7.4" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-07T20:58:00.000Z" agent="Codex" version="32.7.4" type="device">
   <diagram id="local-workflow" name="Local workflow">
     <mxGraphModel dx="1320" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1320" pageHeight="900" math="0" shadow="0">
       <root>
@@ -76,7 +76,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="problems-and-fixes" name="Problems and fixes">
-    <mxGraphModel dx="1320" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1320" pageHeight="920" math="0" shadow="0">
+    <mxGraphModel dx="1320" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1320" pageHeight="900" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -86,7 +86,7 @@
         <mxCell id="tf_subtitle" value="Reproduced synthetic behavior is separated from unconfirmed historical causes." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#172033;" vertex="1" parent="1">
           <mxGeometry x="35" y="70" width="1250" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="t_native" value="&lt;div&gt;&lt;b&gt;Native request errors&lt;/b&gt;&lt;/div&gt;&lt;div&gt;OpenCode to local Ollama&lt;/div&gt;&lt;div&gt;Rejected body was not captured&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+        <mxCell id="t_native" value="&lt;div&gt;&lt;b&gt;Native Qwen Jinja error&lt;/b&gt;&lt;/div&gt;&lt;div&gt;“No user query found”&lt;/div&gt;&lt;div&gt;Failed request body not captured&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="30" y="150" width="230" height="120" as="geometry" />
         </mxCell>
         <mxCell id="t_context" value="&lt;div&gt;&lt;b&gt;Context pressure considered&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Recent combined input/cache counts approached 24,576 tokens&lt;/div&gt;&lt;div&gt;Plausible lead, not proof&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
@@ -98,8 +98,8 @@
         <mxCell id="t_control" value="&lt;div&gt;&lt;b&gt;Control probes&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Ordinary user turn: HTTP 200&lt;/div&gt;&lt;div&gt;Wrapper plus ordinary text: HTTP 200&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="970" y="150" width="300" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="t_interpret" value="&lt;div&gt;&lt;b&gt;Finding&lt;/b&gt;&lt;/div&gt;&lt;div&gt;One failure mode reproduced&lt;/div&gt;&lt;div&gt;Historical cause remains unconfirmed&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
-          <mxGeometry x="630" y="340" width="280" height="100" as="geometry" />
+        <mxCell id="t_interpret" value="&lt;div&gt;&lt;b&gt;Finding&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Wrapper-only probe: HTTP 500&lt;/div&gt;&lt;div&gt;Tool-only continuation or pruning may also fail&lt;/div&gt;&lt;div&gt;Historical cause and fix unconfirmed&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0EAFE;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="360" width="280" height="100" as="geometry" />
         </mxCell>
         <mxCell id="t_loop" value="&lt;div&gt;&lt;b&gt;Repeated-read session&lt;/b&gt;&lt;/div&gt;&lt;div&gt;General build agent continued read/tool activity&lt;/div&gt;&lt;div&gt;Exact template cause not established&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="30" y="510" width="230" height="130" as="geometry" />

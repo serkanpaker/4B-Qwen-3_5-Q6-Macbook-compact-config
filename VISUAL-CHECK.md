@@ -19,3 +19,9 @@
 
 - This was a headless Draw.io Desktop export; an interactive Draw.io window was not opened.
 - Raster previews were inspected on macOS. Other platforms and font substitutions were not checked.
+
+## Jinja incident update
+
+- Updated the editable troubleshooting page to name the Qwen Jinja guard and show the reproduced wrapper-only request separately from plausible tool-only continuation or pruning causes.
+- Re-exported the troubleshooting PNG, SVG, and two-page PDF with Draw.io Desktop 32.7.4 through its bundle executable, then inspected the PNG preview. Labels fit and arrows do not cross the updated finding.
+- The PDF contains two pages. Interactive editing and exports on Windows/Linux were not checked.

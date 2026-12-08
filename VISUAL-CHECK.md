@@ -2,10 +2,10 @@
 
 ## Files
 
-- `WORKFLOWS.drawio` is the editable diagrams.net source with two pages.
-- `WORKFLOWS-PAGE-1.png` and `WORKFLOWS-PAGE-2.png` are inspected page previews.
-- `WORKFLOWS-PAGE-1.svg` and `WORKFLOWS-PAGE-2.svg` are vector exports.
-- `WORKFLOWS.pdf` is a two-page PDF export.
+- `WORKFLOWS.drawio` is the editable diagrams.net source with three pages.
+- `WORKFLOWS-PAGE-1.png`, `WORKFLOWS-PAGE-2.png`, and `WORKFLOWS-PAGE-3.png` are inspected page previews.
+- Matching `WORKFLOWS-PAGE-*.svg` files are vector exports.
+- `WORKFLOWS.pdf` is a three-page PDF export.
 
 ## Checks performed
 
@@ -32,3 +32,11 @@
 - The editable troubleshooting page distinguishes the historical failure transcript from a successful fresh native tool cycle. It records the observed role/tool sequence and keeps the historical outbound-body cause and any fix unconfirmed.
 - Re-exported the two-page PDF and page 2 SVG/PNG with the installed Draw.io Desktop CLI. The XML parsed, and cell IDs were unique within each page.
 - Inspected the updated page 2 PNG. The historical and successful native paths remain separate and labels fit. Interactive editing and Windows/Linux exports were not run.
+
+## December 8 forced terminal comparison
+
+- Added a third editable page that separates the forced HTTP 500 baseline, actual-user restoration, terminal result, evidence boundary, bridge scope, and launcher path.
+- Parsed the Draw.io XML. Each page has unique cell IDs, valid edge endpoints, relative geometry for every edge, and in-canvas vertices. Page 3 vertex boxes do not overlap.
+- Exported page 3 as PNG and SVG with Draw.io Desktop 32.7.4. Re-exported the PDF and confirmed it has three pages.
+- Inspected `WORKFLOWS-PAGE-3.png`: all six labels fit, both arrows connect the intended top-row boxes, and the bottom-row cards do not overlap.
+- Export and visual inspection ran headless on macOS. Interactive Draw.io editing and Linux/Windows rendering were not run.

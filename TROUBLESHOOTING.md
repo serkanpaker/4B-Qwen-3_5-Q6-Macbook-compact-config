@@ -56,6 +56,14 @@ The historical Orca transcript had one ordinary user entry before a tool event a
 
 In a fresh controlled Orca/OpenCode2 session, the local model completed a read-only tool cycle and a separate user follow-up. The captured requests retained the ordinary user turn alongside assistant and tool messages and returned HTTP 200. This shows that the normal native path can preserve user content in the tested configuration; it does not explain the historical error. No project or global production configuration was changed, and no client fix is established. Do not insert fabricated user text or increase context blindly.
 
+### Forced missing-user reproduction and repaired terminal fallback
+
+A later deterministic comparison used an Orca-managed terminal running OpenCode 2 CLI and the real local Ollama service. The test read a harmless fixture. In the baseline, fault injection removed user-role messages from the tool-result continuation and disabled the repair. The fixture read completed, then Ollama returned HTTP 500 with `Jinja Exception: No user query found in messages.` This reproduces the failure when a tool-only continuation reaches the template.
+
+In the repaired run, the same user-turn removal was injected. A loopback proxy restored the actual earlier user query matched by tool-call ID, placed it after the leading system message, and preserved the assistant/tool messages and result. The terminal displayed the fixture's expected token exactly, and the OpenCode step stopped normally. This was an Orca-managed terminal fallback, not native structured chat. The native Orca route was not routed through this proxy, so the result does not establish a native chat repair or explain the historical outbound body.
+
+The portable bridge is opt-in, model-neutral, loopback-only, and session-scoped through a child-process OpenCode configuration. Its bounded query cache exists only in memory for one run. It does not modify global or project configuration files and does not log prompt text, tool results, headers, or credentials. A local synthetic HTTP/SSE test also checked tool-call ID capture, restoration ordering, preserved tool output, stream termination, and `[DONE]` forwarding.
+
 ### Tool adapters and invalid tool JSON
 
 Several Qwen profiles were tried in scratch configurations:
@@ -101,7 +109,7 @@ A fresh native Orca session launched from the project without an agent or model 
 
 - The exact outbound body for the historical Jinja failures was not captured. Tool-only follow-up, pruning of the only user turn, and wrapper-only user content are documented failure shapes, but none is confirmed as the cause of the user's native OpenCode/Orca error.
 - `nothing to compact` appeared in local logs during the same period, but some records lacked model or agent metadata. The reported long-running UI behavior and that log phrase cannot be attributed to one specific model path across every occurrence.
-- Compaction succeeded on controlled synthetic input, but the bridge-oriented A/B did not verify a final answer after its tool round. A single successful literal `Continue` does not validate all existing or oversized sessions.
+- Compaction succeeded on controlled synthetic input. An earlier bridge-oriented A/B did not verify a final answer after its tool round; the later forced terminal fallback did. Neither result validates all existing or oversized sessions.
 - The single invalid-tool-JSON log entry could not be tied to Qwen. No fix for malformed model tool arguments was established.
 - No comprehensive throughput, memory, or latency benchmark was run.
 - Public issue reports and upstream code are useful context; they are not evidence that the same bug caused this local incident.

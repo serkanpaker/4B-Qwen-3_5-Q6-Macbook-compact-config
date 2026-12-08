@@ -2,7 +2,7 @@
 
 This repository documents a MacBook setup using Qwen 3.5 4B Q6 with Ollama, OpenCode, and optional Orca. It combines a local command-line toolkit with the troubleshooting history, reproducible probes, project-scoped fixes, and limits. The Ollama and OpenCode CLI workflow works without Orca; Orca is a supported optional desktop interface for opening the same workspace.
 
-Start with the [problem history and fixes](TROUBLESHOOTING.md), then use the [editable workflow diagrams](WORKFLOWS.drawio) for setup and diagnosis. Preview them as a [two-page PDF](WORKFLOWS.pdf), [local setup image](WORKFLOWS-PAGE-1.png), or [troubleshooting image](WORKFLOWS-PAGE-2.png). The [visual check report](VISUAL-CHECK.md) lists the structural and render checks.
+Start with the [problem history and fixes](TROUBLESHOOTING.md), then use the [editable workflow diagrams](WORKFLOWS.drawio) for setup and diagnosis. Preview them as a [three-page PDF](WORKFLOWS.pdf), [local setup image](WORKFLOWS-PAGE-1.png), [troubleshooting image](WORKFLOWS-PAGE-2.png), or [tool-turn bridge evidence image](WORKFLOWS-PAGE-3.png). The [visual check report](VISUAL-CHECK.md) lists the structural and render checks.
 
 ## Contents
 
@@ -12,12 +12,13 @@ Start with the [problem history and fixes](TROUBLESHOOTING.md), then use the [ed
 - [Check the local setup](#check-the-local-setup)
 - [Chat with Ollama directly](#chat-with-ollama-directly)
 - [Create an OpenCode workspace](#create-and-open-an-opencode-workspace)
+- [Run OpenCode with the optional bridge](#run-opencode-with-the-optional-bridge)
 - [Test and privacy details](#scope-and-privacy)
 - [Full troubleshooting record](TROUBLESHOOTING.md)
 
 ## Workflow diagrams
 
-The previews below are embedded from this repository so they appear directly on the GitHub page. Click either image to open the editable two-page Draw.io source.
+The previews below are embedded from this repository so they appear directly on the GitHub page. Click an image to open the editable three-page Draw.io source.
 
 ### Local workflow
 
@@ -26,6 +27,10 @@ The previews below are embedded from this repository so they appear directly on 
 ### Troubleshooting map
 
 [![Problems, controlled probes, project-scoped fixes, and evidence limits](WORKFLOWS-PAGE-2.png)](WORKFLOWS.drawio)
+
+### Tool-turn bridge evidence
+
+[![Forced missing-user baseline and repaired terminal fallback](WORKFLOWS-PAGE-3.png)](WORKFLOWS.drawio)
 
 The toolkit has no Python package dependencies. It does not change your global OpenCode configuration, install a model, download model weights, or start an agent automatically. It never prints the contents of your OpenCode config.
 
@@ -42,7 +47,7 @@ You provide the Ollama model tag when you run a command. The repository contains
 
 On macOS, double-click `qwen-local-llm-toolkit.command` to open the interactive menu. From Terminal, use `./qwen-local-llm-toolkit.sh doctor` or `./qwen-local-llm-toolkit.sh --help`. These launchers work without Orca installed.
 
-On Windows, double-click `qwen-local-llm-toolkit.bat` for the interactive menu. The batch launcher intentionally takes no command-line arguments. For scripted commands, use PowerShell with `py -3 toolkit.py doctor` or `py -3 toolkit.py --help`.
+On Windows, double-click `qwen-local-llm-toolkit.bat` for the interactive menu. The batch launcher also forwards command-line arguments. For scripted commands, use PowerShell with `py -3 toolkit.py doctor` or `py -3 toolkit.py --help`.
 
 On Linux, run `./qwen-local-llm-toolkit.sh` or `python3 toolkit.py --help`.
 
@@ -73,7 +78,7 @@ The doctor checks Python, OpenCode, Ollama, and the local Ollama API at `127.0.0
 
 A fresh native Orca control used OpenCode 2.4.5, Ollama 0.40.14, and Orca 1.4.292 in an isolated project with a read-only synthetic CSV agent. A loopback-only metadata proxy captured a tool-continuation request with roles `[system, user, assistant, tool]`, one ordinary user turn, one tool call/result, and HTTP 200. A separate ordinary follow-up retained both user turns, and its next tool-result request also returned HTTP 200. The final chat produced the expected synthetic counts and group, with no error and no file changes. The rough message-text estimate was about 9,000 token-equivalents using characters divided by four, not a tokenizer measurement; no compaction or truncation fields were present.
 
-**Resolution status:** The Qwen guard is confirmed, and a normal native Orca tool cycle plus follow-up succeeded. The historical request shape, whether it was pruned or serialized differently, and a client-side fix remain unconfirmed. No global or live configuration was changed and no fix is claimed. See the [full incident record](TROUBLESHOOTING.md#qwen-template-rejects-a-request-with-no-plain-user-turn) and the updated diagnostic diagram below.
+**Resolution status:** The Qwen guard is confirmed, and a normal native Orca tool cycle plus follow-up succeeded. A later forced terminal comparison verified the opt-in bridge when the user turn was deliberately removed. The historical request shape and native client behavior remain unconfirmed. See the [full incident record](TROUBLESHOOTING.md#qwen-template-rejects-a-request-with-no-plain-user-turn), including the terminal-only comparison, and the diagnostic diagram below.
 
 ### Long sessions and compaction
 
@@ -129,9 +134,25 @@ Run the workspace directly with OpenCode CLI, or open the same project folder in
 
 `--prompt-writer` adds an optional `prompt_writer` agent with all tool actions denied. Select it in the OpenCode agent picker when you want prompt drafting. Add `--default-prompt-writer` to also make it the default for this workspace. Add `--auto-compaction` only when you want automatic compaction enabled in this workspace. Both settings are off by default. The generated workspace config uses the model tag you supplied.
 
+## Run OpenCode with the optional bridge
+
+The interactive launcher menu offers **Open an OpenCode session through the optional local tool-turn bridge**. It asks for an installed model tag and an existing project directory, then opens OpenCode in a private terminal server. You can also start it from a terminal:
+
+```sh
+python3 toolkit.py bridge --model 'your-local-model:tag' --directory /path/to/project
+```
+
+The bridge listens on a randomly assigned `127.0.0.1` port and forwards compatible chat requests only to Ollama at `127.0.0.1:11434`. OpenCode receives the provider configuration through its child-process environment; the toolkit does not write project or global config files. Exit OpenCode or press `Ctrl+C` in the launcher terminal to stop the listener. The bridge is off by default.
+
+When a tool-result continuation has no ordinary user turn, the bridge restores the actual earlier user text only when a matching tool-call ID exists in that bridge process's cache. It keeps an initial system message first and preserves assistant/tool messages and tool results. It does not fabricate text. The cache is in memory, limited to 512 entries, ignores queries over 100,000 characters, and ends when the bridge exits. The bridge logs only startup and restoration status, not prompts, tool output, headers, model credentials, or session IDs.
+
+OpenCode still uses the selected project's and user's existing settings and permissions. The bridge changes only the selected local provider for this session; it does not make tools safe or change their permissions. Review the OpenCode workspace and permission prompts before using tools. Other local processes can reach loopback services while they are running. Python and shell launchers were checked on macOS; Linux and Windows runtime behavior remains unverified.
+
+The bridge option was validated with OpenCode v2.4.5's standalone mode and a synthetic local provider entry. The real-model terminal comparison is recorded separately in the troubleshooting history. Native structured-chat routing through the bridge has not been tested.
+
 ## Scope and privacy
 
-All toolkit network requests go to the local Ollama loopback endpoint. The direct chat command sends only the prompt and selected model to that local endpoint. The doctor makes local status/version checks and does not read config credentials. Setup only creates a new folder chosen by you.
+All toolkit network requests go to the local Ollama loopback endpoint. The direct chat command sends only the prompt and selected model to that local endpoint. The optional bridge also forwards only the selected OpenAI-compatible model requests to that local endpoint. The doctor makes local status/version checks and does not read config credentials. Setup only creates a new folder chosen by you.
 
 This repository does not include provider CLI adapters. Such adapters can send prompts or task data to external services and need separate provider credentials and explicit routing choices. The toolkit does not require Orca, automatically register workspaces with Orca, launch agents, enable tools globally, or run autonomous workflows.
 
@@ -143,7 +164,7 @@ Run the standard-library test suite with:
 python3 -m unittest discover -s tests -v
 ```
 
-The suite uses `unittest`; local HTTP and diagnostic probes are stubbed at their boundaries. A local integration smoke test can be run with a model you already have installed:
+The suite uses `unittest`; it checks the bridge against a synthetic local HTTP/SSE model server and stubs other service boundaries. A local integration smoke test can be run with a model you already have installed:
 
 ```sh
 python3 toolkit.py chat --model 'your-local-model:tag' --prompt 'Reply exactly: local smoke test passed.'
@@ -155,5 +176,5 @@ The `.bat` launcher is included but has not been run in a native Windows environ
 
 - [Qwen3.5-4B model card](https://huggingface.co/Qwen/Qwen3.5-4B) and the [QwenLM GitHub organization](https://github.com/QwenLM)
 - [Ollama documentation](https://docs.ollama.com/) and [Ollama source repository](https://github.com/ollama/ollama)
-- [OpenCode configuration docs](https://opencode.ai/docs/config/) and [OpenCode source repository](https://github.com/anomalyco/opencode)
+- [OpenCode configuration](https://opencode.ai/docs/config/), [provider setup](https://opencode.ai/docs/providers/), [CLI](https://opencode.ai/docs/cli/), and [source repository](https://github.com/anomalyco/opencode)
 - Optional desktop integration: [Orca project site](https://orca.dev/) and [Orca source repository](https://github.com/stablyai/orca)

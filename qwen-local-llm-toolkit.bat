@@ -2,7 +2,7 @@
 setlocal
 where py >nul 2>nul
 if errorlevel 1 goto missing_python
-py -3 "%~dp0toolkit.py"
+py -3 "%~dp0toolkit.py" %*
 set "toolkit_exit=%ERRORLEVEL%"
 echo.
 pause

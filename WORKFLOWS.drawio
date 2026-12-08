@@ -158,4 +158,42 @@
       </root>
     </mxGraphModel>
   </diagram>
+  <diagram id="tool-turn-evidence" name="Tool-turn bridge evidence">
+    <mxGraphModel dx="1320" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1320" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ev_title" value="Deterministic tool-turn bridge check" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="35" y="24" width="1250" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_subtitle" value="A forced missing-user baseline failed; restoring the actual user turn produced the expected fixture answer in an Orca-managed terminal." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="35" y="72" width="1250" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_base" value="&lt;div&gt;&lt;b&gt;Forced baseline&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Read-only fixture read completed&lt;/div&gt;&lt;div&gt;Fault injection removed user turns&lt;/div&gt;&lt;div&gt;Repair disabled&lt;/div&gt;&lt;div&gt;Ollama returned HTTP 500&lt;/div&gt;&lt;div&gt;Jinja: No user query found&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="50" y="155" width="360" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_fix" value="&lt;div&gt;&lt;b&gt;Actual-turn restoration&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Same missing-user injection&lt;/div&gt;&lt;div&gt;Match prior tool-call ID&lt;/div&gt;&lt;div&gt;Restore real user text after system message&lt;/div&gt;&lt;div&gt;Keep assistant/tool messages and result&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="480" y="155" width="360" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_result" value="&lt;div&gt;&lt;b&gt;Observed terminal result&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Read-only tool completed&lt;/div&gt;&lt;div&gt;Expected fixture token displayed exactly&lt;/div&gt;&lt;div&gt;Final step stopped normally&lt;/div&gt;&lt;div&gt;Real local Ollama service&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E7F5EC;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="910" y="155" width="360" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_scope" value="&lt;div&gt;&lt;b&gt;Evidence boundary&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Orca-managed terminal fallback&lt;/div&gt;&lt;div&gt;Native structured chat not routed through the bridge&lt;/div&gt;&lt;div&gt;Historical outbound body remains unknown&lt;/div&gt;&lt;div&gt;No native repair claim&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="50" y="475" width="360" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_safety" value="&lt;div&gt;&lt;b&gt;Bridge scope&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Loopback listener and local upstream only&lt;/div&gt;&lt;div&gt;Per-run memory cache, bounded to 512 entries&lt;/div&gt;&lt;div&gt;Queries over 100,000 characters skipped&lt;/div&gt;&lt;div&gt;No prompt or tool-result logging&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="480" y="475" width="360" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_use" value="&lt;div&gt;&lt;b&gt;Opt-in launcher path&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Choose the bridge from the shared menu&lt;/div&gt;&lt;div&gt;Select an installed local model and project folder&lt;/div&gt;&lt;div&gt;Temporary provider config only&lt;/div&gt;&lt;div&gt;Exit the TUI or press Ctrl+C to stop&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#172033;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="910" y="475" width="360" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_e1" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;" edge="1" parent="1" source="ev_base" target="ev_fix">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_e2" value="" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;" edge="1" parent="1" source="ev_fix" target="ev_result">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
 </mxfile>

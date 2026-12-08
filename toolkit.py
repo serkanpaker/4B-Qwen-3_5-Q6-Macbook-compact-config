@@ -11,10 +11,13 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any, Optional
+
+from tool_proxy import provider_config, start_bridge_server
 
 
 OLLAMA_BASE_URL = "http://127.0.0.1:11434"
@@ -340,12 +343,56 @@ def _workspace_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_tool_bridge(model: str, directory: Path) -> int:
+    """Run OpenCode with a temporary loopback provider and no config-file writes."""
+    tag = normalize_ollama_model(model)
+    workspace = directory.expanduser().resolve(strict=True)
+    if not workspace.is_dir():
+        raise ValueError("Choose an existing project directory.")
+    installed_models = get_local_models()
+    if tag not in installed_models:
+        raise ValueError("That Ollama model tag is not installed locally.")
+    executable = shutil.which("opencode")
+    if executable is None:
+        raise FileNotFoundError("OpenCode was not found on PATH.")
+
+    server = start_bridge_server(tag)
+    bridge_thread = threading.Thread(
+        target=server.serve_forever,
+        name="local-tool-turn-bridge",
+        daemon=True,
+    )
+    bridge_thread.start()
+    endpoint = f"http://127.0.0.1:{server.server_port}/v1"
+    child_environment = os.environ.copy()
+    child_environment["OPENCODE_CONFIG_CONTENT"] = json.dumps(
+        provider_config(tag, endpoint), separators=(",", ":")
+    )
+    print(f"Loopback bridge listening on 127.0.0.1:{server.server_port}.")
+    print("OpenCode will use a private server and the selected local model.")
+    print("Exit OpenCode or press Ctrl+C here to stop the bridge.")
+    try:
+        completed = subprocess.run(
+            [executable, "--standalone"],
+            cwd=workspace,
+            env=child_environment,
+            check=False,
+            shell=False,
+        )
+        return completed.returncode
+    finally:
+        server.shutdown()
+        server.server_close()
+        bridge_thread.join(timeout=5)
+
+
 def _interactive() -> int:
     print("OpenCode + Ollama local toolkit (Orca integration optional)")
     print("1) Doctor")
     print("2) Direct local Ollama chat")
     print("3) Create a fresh OpenCode workspace")
-    choice = input("Choose 1, 2, or 3 (or press Enter to exit): ").strip()
+    print("4) Open an OpenCode session through the optional local tool-turn bridge")
+    choice = input("Choose 1, 2, 3, or 4 (or press Enter to exit): ").strip()
     if choice == "1":
         return doctor()
     if choice == "2":
@@ -381,6 +428,15 @@ def _interactive() -> int:
             return _workspace_command(args)
         except (FileExistsError, FileNotFoundError, OSError, ValueError) as error:
             print(f"Workspace setup failed: {error}", file=sys.stderr)
+            return 1
+    if choice == "4":
+        model = input("Installed Ollama model tag: ").strip()
+        directory_value = input("Project directory (blank for current directory): ").strip()
+        directory = Path(directory_value or ".")
+        try:
+            return run_tool_bridge(model, directory)
+        except (FileNotFoundError, OSError, ValueError, urllib.error.URLError, TimeoutError, socket.timeout) as error:
+            print(f"Local bridge could not start: {error}", file=sys.stderr)
             return 1
     return 0
 
@@ -418,6 +474,15 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Enable automatic compaction only in this new workspace.",
     )
+    bridge_parser = subparsers.add_parser(
+        "bridge", help="Open OpenCode with a temporary, loopback-only tool-turn bridge."
+    )
+    bridge_parser.add_argument("--model", required=True, help="Installed Ollama model tag.")
+    bridge_parser.add_argument(
+        "--directory",
+        default=".",
+        help="Existing project directory for the OpenCode session (default: current directory).",
+    )
     return parser
 
 
@@ -449,6 +514,15 @@ def main(argv: Optional[list[str]] = None) -> int:
             return 1
         except (FileNotFoundError, OSError, ValueError) as error:
             print(f"Workspace setup failed: {error}", file=sys.stderr)
+            return 1
+    if args.command == "bridge":
+        try:
+            return run_tool_bridge(args.model, Path(args.directory))
+        except FileNotFoundError as error:
+            print(f"Local bridge could not start: {error}", file=sys.stderr)
+            return 1
+        except (OSError, ValueError, urllib.error.URLError, TimeoutError, socket.timeout) as error:
+            print(f"Local bridge could not start: {error}", file=sys.stderr)
             return 1
     parser.error("Unknown command")
     return 2

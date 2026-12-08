@@ -1,5 +1,6 @@
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 import urllib.request
@@ -174,6 +175,45 @@ class ToolkitTests(unittest.TestCase):
         self.assertIn("Orca (optional): not found on PATH (optional)", output.getvalue())
         self.assertIn("ollama: available", output.getvalue())
         self.assertIn("opencode: available", output.getvalue())
+
+    def test_bridge_uses_inline_session_config_and_stops_proxy(self) -> None:
+        class FakeBridge:
+            server_port = 43210
+
+            def __init__(self):
+                self.shutdown_called = False
+                self.close_called = False
+
+            def serve_forever(self):
+                return None
+
+            def shutdown(self):
+                self.shutdown_called = True
+
+            def server_close(self):
+                self.close_called = True
+
+        bridge = FakeBridge()
+        completed = subprocess.CompletedProcess(["opencode"], 0)
+        with tempfile.TemporaryDirectory() as temporary, patch.object(
+            toolkit, "get_local_models", return_value=["demo:latest"]
+        ), patch.object(toolkit.shutil, "which", return_value="/usr/bin/opencode"), patch.object(
+            toolkit, "start_bridge_server", return_value=bridge
+        ), patch.object(toolkit.subprocess, "run", return_value=completed) as run:
+            self.assertEqual(toolkit.run_tool_bridge("demo:latest", Path(temporary)), 0)
+        arguments, keywords = run.call_args
+        self.assertEqual(arguments[0], ["/usr/bin/opencode", "--standalone"])
+        self.assertEqual(keywords["cwd"], Path(temporary).resolve())
+        self.assertFalse(keywords["shell"])
+        inline = json.loads(keywords["env"]["OPENCODE_CONFIG_CONTENT"])
+        self.assertEqual(inline["model"], "toolkit-local/local")
+        self.assertEqual(
+            inline["providers"]["toolkit-local"]["settings"]["baseURL"],
+            "http://127.0.0.1:43210/v1",
+        )
+        self.assertNotIn("apiKey", inline["providers"]["toolkit-local"]["settings"])
+        self.assertTrue(bridge.shutdown_called)
+        self.assertTrue(bridge.close_called)
 
 
 if __name__ == "__main__":
